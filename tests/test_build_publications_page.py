@@ -149,3 +149,37 @@ def test_erratum_does_not_replace_original_journal_article():
     citation, doi = page.reference(metadata, "2026")
     assert "114, 123456, 2026" in citation
     assert doi == "10.1234/article"
+
+
+def test_galaxy_sizes_acceptance_until_prd_assigns_article_number():
+    import build_publications_pdf as pdf
+
+    record = paper("3132554")
+    metadata = record["metadata"]
+    metadata["arxiv_eprints"] = [{"value": "2603.20196"}]
+    metadata["titles"] = [{"title": "Galaxy sizes as complementary (zero-)bias tracers of local primordial non-Gaussianity"}]
+    metadata["authors"] = [{"full_name": name} for name in ("Nguyen, Nhat-Minh", "Akitsu, Kazuyuki", "Taruya, Atsushi")]
+
+    def render_both():
+        pubs = pdf.normalize_publications([record])
+        return (page.render_page([record], "2026-12-24"),
+                pdf.render_latex(pubs, pdf.compute_metrics(pubs), generated_on="2026-12-24"))
+
+    # The December INSPIRE list has only arXiv. A DOI alone is still not a final citation.
+    for info in ({}, {"dois": [{"value": "10.1103/fdkc-j2d2"}],
+                     "publication_info": [{"journal_title": "Phys.Rev.D", "year": 2026}]}):
+        metadata.update(info)
+        for output in render_both():
+            assert "Galaxy sizes as complementary zero-bias tracers" in output
+            assert "Accepted by Phys. Rev. D on 21 December 2026" in output
+            assert "https://doi.org/10.1103/fdkc-j2d2" in output
+            assert "https://arxiv.org/abs/2603.20196" in output
+
+    metadata["publication_info"] = [{"journal_title": "Phys.Rev.D", "journal_volume": "115",
+                                     "artid": "012345", "year": 2027}]
+    metadata["titles"] = [{"title": "Final journal title"}]
+    article, pdf_source = render_both()
+    assert "[Phys. Rev. D 115, 012345, 2027](https://doi.org/10.1103/fdkc-j2d2)" in article
+    for output in (article, pdf_source):
+        assert "Accepted by" not in output
+        assert "Final journal title" in output

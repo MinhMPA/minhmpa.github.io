@@ -15,7 +15,7 @@ All 25 works listed on my [INSPIRE profile](https://inspirehep.net/authors/19869
 
 [Download the publication list (PDF)](/publications/Nhat-Minh-Nguyen-publications.pdf).
 
-Updated 2026-11-19. Page and PDF refreshed monthly from INSPIRE.
+Updated 2026-12-01. Page and PDF refreshed monthly from INSPIRE.
 
 1. **Nguyen**. “From quantum fluctuations to galaxy power spectrum multipoles.” [arXiv preprint](https://arxiv.org/abs/2609.09272), 2026.
 
@@ -27,7 +27,7 @@ Updated 2026-11-19. Page and PDF refreshed monthly from INSPIRE.
 
 5. **Nguyen**. “Multi-tracers, multi-surveys: a joint Fisher analysis of DESI+PFS.” [arXiv preprint](https://arxiv.org/abs/2604.25171), 2026.
 
-6. **Nguyen**, Akitsu, Taruya. “Galaxy sizes as complementary (zero-)bias tracers of local primordial non-Gaussianity.” [arXiv preprint](https://arxiv.org/abs/2603.20196), 2026.
+6. **Nguyen**, Akitsu, Taruya. “Galaxy sizes as complementary zero-bias tracers of local primordial non-Gaussianity.” [Accepted by Phys. Rev. D on 21 December 2026](https://doi.org/10.1103/fdkc-j2d2). [arXiv:2603.20196](https://arxiv.org/abs/2603.20196).
 
 7. Barthe-Gold, **Nguyen**, Thiele. “Reconstructing the local density field with combined convolutional and point cloud architecture.” [arXiv preprint](https://arxiv.org/abs/2510.08573), 2025.
 

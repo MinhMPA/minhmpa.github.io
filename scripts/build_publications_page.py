@@ -14,7 +14,7 @@ from urllib.parse import quote, urlencode, urlparse
 
 from build_publications_pdf import (
     API_ROOT, AUTHOR_ID, GenerationError, RECOGNITION_BY_DOI,
-    fetch_json, normalize_doi, plain_title, resolve_bai,
+    fetch_json, normalize_doi, pending_acceptance, plain_title, resolve_bai,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -183,9 +183,17 @@ def render_page(records: list[dict], updated: str) -> str:
     for number, record in enumerate(ordered, 1):
         metadata = record["metadata"]
         author_line = authors(metadata)
-        ref, doi = reference(metadata, metadata["earliest_date"][:4])
+        acceptance = pending_acceptance(metadata)
+        if acceptance:
+            title = text(acceptance.title)
+            doi = acceptance.doi
+            arxiv = quote(metadata["arxiv_eprints"][0]["value"], safe="/")
+            ref = (f"[{acceptance.label}](https://doi.org/{doi}). "
+                   f"[arXiv:{arxiv}](https://arxiv.org/abs/{arxiv}).")
+        else:
+            title = text(metadata["titles"][0]["title"])
+            ref, doi = reference(metadata, metadata["earliest_date"][:4])
         recognition = RECOGNITION_BY_DOI.get(doi or "")
-        title = text(metadata["titles"][0]["title"])
         if not title.endswith((".", "?", "!")):
             title += "."
         entry = f'{number}. {author_line.rstrip(".")}. “{title}” {ref}'

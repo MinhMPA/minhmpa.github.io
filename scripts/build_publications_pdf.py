@@ -56,6 +56,35 @@ def fetch_json(url: str) -> dict:
 
 
 @dataclass(frozen=True)
+class Acceptance:
+    title: str
+    doi: str
+    label: str
+
+
+# Journal-confirmed details while INSPIRE still lists the preprint.
+ACCEPTED_BY_ARXIV = {
+    "2603.20196": Acceptance(
+        "Galaxy sizes as complementary zero-bias tracers of local primordial non-Gaussianity",
+        "10.1103/fdkc-j2d2",
+        "Accepted by Phys. Rev. D on 21 December 2026",
+    ),
+}
+
+
+def pending_acceptance(metadata: dict) -> Acceptance | None:
+    for info in metadata.get("publication_info", []):
+        if info.get("material", "").lower() != "erratum" and (
+            info.get("artid") or info.get("page_start")
+        ):
+            return None
+    for entry in metadata.get("arxiv_eprints", []):
+        if entry.get("value") in ACCEPTED_BY_ARXIV:
+            return ACCEPTED_BY_ARXIV[entry["value"]]
+    return None
+
+
+@dataclass(frozen=True)
 class Publication:
     record_id: str
     title: str
@@ -65,6 +94,7 @@ class Publication:
     citations: int
     doi: str | None
     recognition: str | None
+    acceptance: Acceptance | None = None
 
     @property
     def record_url(self) -> str:
@@ -102,7 +132,7 @@ def literature_search_url(bai: str) -> str:
             "size": 250,
             "fields": (
                 "titles,authors,arxiv_eprints,dois,earliest_date,"
-                "citation_count"
+                "citation_count,publication_info"
             ),
         }
     )
@@ -158,16 +188,18 @@ def normalize_publications(hits: list[dict]) -> list[Publication]:
         doi = normalize_doi(doi_entries[0].get("value")) if doi_entries else None
         citations = int(metadata.get("citation_count") or 0)
         author_count = len(metadata.get("authors") or [])
+        acceptance = pending_acceptance(metadata)
         publications.append(
             Publication(
                 record_id=record_id,
-                title=title,
+                title=acceptance.title if acceptance else title,
                 author_count=author_count,
                 arxiv_id=arxiv_id,
                 earliest_date=earliest_date,
                 citations=citations,
-                doi=doi,
+                doi=acceptance.doi if acceptance else doi,
                 recognition=RECOGNITION_BY_DOI.get(doi or ""),
+                acceptance=acceptance,
             )
         )
 
@@ -294,11 +326,15 @@ def render_latex(
             if publication.arxiv_id
             else f"\\href{{{publication.record_url}}}{{INSPIRE record}}"
         )
+        status = str(publication.year)
+        if publication.acceptance:
+            accepted = publication.acceptance
+            status = rf"\href{{https://doi.org/{accepted.doi}}}{{{latex_escape(accepted.label)}}}"
         lines.extend(
             [
                 f"\\item {title_link}\\\\",
                 f"{{\\small {latex_escape(publication.author_line)} · {source_link} · "
-                f"{publication.year} · {citation_label(publication.citations)}}}",
+                f"{status} · {citation_label(publication.citations)}}}",
             ]
         )
         if publication.recognition:
